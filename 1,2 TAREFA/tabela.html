@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Gestão de Avaliações - Tabela</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f0f4f8;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 20px;
+        }
+
+        h2 {
+            color: #000;
+            margin-bottom: 10px;
+        }
+
+        .botoes-container {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .btn-acao {
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            font-size: 14px;
+            font-weight: bold;
+            border-radius: 5px;
+            cursor: pointer;
+            text-decoration: none;
+        }
+
+        .btn-voltar {
+            background-color: #3498db;
+        }
+
+        .btn-voltar:hover {
+            background-color: #2980b9;
+        }
+
+        .btn-limpar {
+            background-color: #e74c3c;
+        }
+
+        .btn-limpar:hover {
+            background-color: #c0392b;
+        }
+
+        table {
+            border-collapse: collapse;
+            width: 98%;
+            max-width: 1200px;
+            background-color: white;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        th {
+            background-color: #2c3e50;
+            color: white;
+            padding: 12px;
+            font-size: 14px;
+        }
+
+        td {
+            padding: 12px;
+            border-bottom: 1px solid #ddd;
+            text-align: center;
+        }
+
+        .status-aprovado {
+            color: green;
+            font-weight: bold;
+        }
+
+        .status-reprovado {
+            color: red;
+            font-weight: bold;
+        }
+
+        .btn-deletar {
+            background-color: #f39c12;
+            color: white;
+            border: none;
+            padding: 5px 10px;
+            border-radius: 3px;
+            cursor: pointer;
+        }
+
+        .btn-deletar:hover {
+            background-color: #d35400;
+        }
+    </style>
+</head>
+
+<body>
+
+    <h2>Gestão de Avaliações</h2>
+
+    <div class="botoes-container">
+        <!-- Alterado para voltar para a index.html de forma correta -->
+        <a href="index.html" class="btn-acao btn-voltar">+ Inserir Novo Aluno</a>
+        <button class="btn-acao btn-limpar" onclick="limparTodaTabela()">Limpar Todos os Dados</button>
+    </div>
+
+    <table id="tabelaNotas">
+        <thead>
+            <tr>
+                <th>Nome do Aluno</th>
+                <th>Classe</th>
+                <th>Turma</th>
+                <th>Nº</th>
+                <th>Nota 1</th>
+                <th>Nota 2</th>
+                <th>Nota 3</th>
+                <th>Média</th>
+                <th>Resultado</th>
+                <th>Ações</th>
+            </tr>
+        </thead>
+        <tbody>
+            <!-- Preenchido automaticamente via JavaScript -->
+        </tbody>
+    </table>
+
+    <script>
+        document.addEventListener("DOMContentLoaded", carregarTabela);
+
+        function carregarTabela() {
+            const tbody = document.querySelector("#tabelaNotas tbody");
+            tbody.innerHTML = "";
+
+            let listaAlunos = JSON.parse(localStorage.getItem("listaAlunos")) || [];
+
+            if (listaAlunos.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="10" style="color: gray; font-style: italic;">Nenhum aluno cadastrado até ao momento.</td></tr>`;
+                return;
+            }
+
+            listaAlunos.forEach((aluno, index) => {
+                const classeStatus = aluno.resultado === "Aprovado" ? "status-aprovado" : "status-reprovado";
+                const novaLinha = document.createElement("tr");
+
+                novaLinha.innerHTML = `
+                    <td style="text-align: left; font-weight: 500;">${aluno.nome}</td>
+                    <td>${aluno.classe}</td>
+                    <td>${aluno.turma}</td>
+                    <td>${aluno.numero}</td>
+                    <td>${aluno.nota1}</td>
+                    <td>${aluno.nota2}</td>
+                    <td>${aluno.nota3}</td>
+                    <td><strong>${aluno.media}</strong></td>
+                    <td class="${classeStatus}">${aluno.resultado}</td>
+                    <td><button class="btn-deletar" onclick="deletarUmAluno(${index})">Remover</button></td>
+                `;
+
+                tbody.appendChild(novaLinha);
+            });
+        }
+
+        function deletarUmAluno(index) {
+            let listaAlunos = JSON.parse(localStorage.getItem("listaAlunos")) || [];
+            listaAlunos.splice(index, 1);
+            localStorage.setItem("listaAlunos", JSON.stringify(listaAlunos));
+            carregarTabela();
+        }
+
+        function limparTodaTabela() {
+            if (confirm("Tem a certeza que deseja apagar todos os alunos cadastrados?")) {
+                localStorage.removeItem("listaAlunos");
+                carregarTabela();
+            }
+        }
+    </script>
+
+</body>
+
+</html>

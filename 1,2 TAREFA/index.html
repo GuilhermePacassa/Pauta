@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Cadastro de Avaliação</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f0f4f8;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 40px;
+        }
+
+        .form-container {
+            background-color: white;
+            padding: 30px;
+            border-radius: 8px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            width: 100%;
+            max-width: 400px;
+        }
+
+        h2 {
+            text-align: center;
+            margin-top: 0;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+        }
+
+        input {
+            width: 100%;
+            padding: 8px;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            box-sizing: border-box;
+        }
+
+        .btn-enviar {
+            background-color: #3498db;
+            color: white;
+            border: none;
+            padding: 12px;
+            width: 100%;
+            font-size: 16px;
+            font-weight: bold;
+            border-radius: 5px;
+            cursor: pointer;
+            margin-top: 10px;
+        }
+
+        .btn-enviar:hover {
+            background-color: #2980b9;
+        }
+
+        .btn-ver-tabela {
+            display: block;
+            text-align: center;
+            margin-top: 15px;
+            color: #3498db;
+            text-decoration: none;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="form-container">
+        <h2>Lançar Nova Nota</h2>
+        <form id="formAvaliacao">
+            <div class="form-group">
+                <label>Nome do Aluno:</label>
+                <input type="text" id="nome" required placeholder="Nome completo">
+            </div>
+            <div class="form-group">
+                <label>Classe:</label>
+                <input type="text" id="classe" required placeholder="Ex: 10ª">
+            </div>
+            <div class="form-group">
+                <label>Turma:</label>
+                <input type="text" id="turma" required placeholder="Ex: A">
+            </div>
+            <div class="form-group">
+                <label>Número (Nº):</label>
+                <input type="number" id="numero" required min="1" placeholder="Ex: 12">
+            </div>
+            <div class="form-group">
+                <label>Nota 1:</label>
+                <input type="number" id="nota1" required min="0" max="20" step="0.1">
+            </div>
+            <div class="form-group">
+                <label>Nota 2:</label>
+                <input type="number" id="nota2" required min="0" max="20" step="0.1">
+            </div>
+            <div class="form-group">
+                <label>Nota 3:</label>
+                <input type="number" id="nota3" required min="0" max="20" step="0.1">
+            </div>
+            <button type="submit" class="btn-enviar">Gravar e Ver Tabela</button>
+        </form>
+        <a href="tabela.html" class="btn-ver-tabela">Apenas ver a tabela</a>
+    </div>
+
+    <script>
+        document.getElementById("formAvaliacao").addEventListener("submit", function (event) {
+            event.preventDefault();
+
+            const n1 = parseFloat(document.getElementById("nota1").value);
+            const n2 = parseFloat(document.getElementById("nota2").value);
+            const n3 = parseFloat(document.getElementById("nota3").value);
+
+            const media = ((n1 + n2 + n3) / 3).toFixed(1);
+            const resultado = parseFloat(media) >= 10.0 ? "Aprovado" : "Reprovado";
+
+            const novoAluno = {
+                nome: document.getElementById("nome").value,
+                classe: document.getElementById("classe").value,
+                turma: document.getElementById("turma").value,
+                numero: document.getElementById("numero").value,
+                nota1: n1.toFixed(1),
+                nota2: n2.toFixed(1),
+                nota3: n3.toFixed(1),
+                media: media,
+                resultado: resultado
+            };
+
+            let listaAlunos = JSON.parse(localStorage.getItem("listaAlunos")) || [];
+            listaAlunos.push(novoAluno);
+            localStorage.setItem("listaAlunos", JSON.stringify(listaAlunos));
+
+            // Redireciona de forma segura no ambiente do GitHub Pages
+            window.location.href = "tabela.html";
+        });
+    </script>
+
+</body>
+
+</html>
